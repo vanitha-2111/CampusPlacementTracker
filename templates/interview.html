@@ -1,0 +1,444 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mock Interview Preparation</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .interview-container {
+            max-width: 1150px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .interview-header {
+            margin-bottom: 28px;
+        }
+
+        .interview-header h1 {
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .interview-header p {
+            color: #64748b;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .progress-card,
+        .filter-card,
+        .question-card {
+            background: white;
+            padding: 24px;
+            border-radius: 14px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .progress-card h2,
+        .filter-card h2 {
+            color: #1e293b;
+            margin-bottom: 15px;
+        }
+
+        .progress-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .progress-percentage {
+            color: #2563eb;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .progress-bar {
+            height: 13px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2563eb, #60a5fa);
+            border-radius: 20px;
+            transition: width 0.3s ease;
+        }
+
+        .filter-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .filter-form select {
+            flex: 1;
+            min-width: 180px;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .filter-form button {
+            padding: 12px 20px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .filter-form button:hover {
+            background: #1d4ed8;
+        }
+
+        .reset-link {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 10px;
+        }
+
+        .section-heading {
+            color: #1e293b;
+            margin: 28px 0 18px;
+        }
+
+        .question-card {
+            border-left: 5px solid #2563eb;
+        }
+
+        .question-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .meta-badge {
+            display: inline-block;
+            background: #eff6ff;
+            color: #1d4ed8;
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .question-card h3 {
+            color: #1e293b;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .answer-box {
+            display: none;
+            background: #f1f5f9;
+            padding: 18px;
+            border-radius: 9px;
+            margin-top: 15px;
+            line-height: 1.7;
+            color: #334155;
+        }
+
+        .answer-box.show {
+            display: block;
+        }
+
+        .answer-box strong {
+            color: #1e40af;
+        }
+
+        .answer-box p {
+            margin-top: 8px;
+        }
+
+        .question-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            margin-top: 18px;
+        }
+
+        .question-actions form {
+            margin: 0;
+        }
+
+        .action-btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .answer-btn {
+            background: #2563eb;
+        }
+
+        .answer-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .complete-btn {
+            background: #16a34a;
+        }
+
+        .complete-btn:hover {
+            background: #15803d;
+        }
+
+        .completed-label {
+            color: #15803d;
+            font-weight: 600;
+            font-size: 13px;
+            margin-top: 14px;
+        }
+
+        .empty-message {
+            background: white;
+            padding: 35px;
+            border-radius: 14px;
+            text-align: center;
+            color: #64748b;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        @media(max-width: 600px) {
+            .interview-container {
+                padding: 12px;
+            }
+
+            .progress-card,
+            .filter-card,
+            .question-card {
+                padding: 17px;
+            }
+
+            .filter-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-form select,
+            .filter-form button {
+                width: 100%;
+                box-sizing: border-box;
+            }
+
+            .question-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .question-actions form,
+            .question-actions button {
+                width: 100%;
+                box-sizing: border-box;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="interview-container">
+
+    <a href="{{ url_for('home') }}" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+    <div class="interview-header">
+        <h1>Mock Interview Preparation</h1>
+        <p>Practice technical and HR questions and improve your interview confidence.</p>
+    </div>
+
+    <!-- Preparation Progress -->
+    <div class="progress-card">
+
+        <h2>Your Interview Preparation Progress</h2>
+
+        <div class="progress-details">
+            <p>
+                Completed:
+                <strong>{{ completed_questions }}</strong>
+                / {{ total_questions }} questions
+            </p>
+
+            <span class="progress-percentage">
+                {{ progress_percentage }}%
+            </span>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill"
+                 style="width: {{ progress_percentage }}%;">
+            </div>
+        </div>
+
+        <p style="margin-top: 12px; color: #64748b;">
+            Keep practicing to improve your interview preparation.
+        </p>
+
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-card">
+
+        <h2>Find Interview Questions</h2>
+
+        <form method="GET"
+              action="{{ url_for('interview') }}"
+              class="filter-form">
+
+            <select name="category" onchange="this.form.submit()">
+                <option value="">All Categories</option>
+
+                <option value="Technical"
+                    {% if category_filter == 'Technical' %}selected{% endif %}>
+                    Technical
+                </option>
+
+                <option value="HR"
+                    {% if category_filter == 'HR' %}selected{% endif %}>
+                    HR
+                </option>
+            </select>
+
+            <select name="topic">
+                <option value="">All Topics</option>
+
+                {% for topic in topics %}
+                <option value="{{ topic.topic }}"
+                    {% if topic_filter == topic.topic %}selected{% endif %}>
+                    {{ topic.topic }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Apply Filter</button>
+
+            <a href="{{ url_for('interview') }}" class="reset-link">
+                Reset
+            </a>
+
+        </form>
+
+    </div>
+
+    <!-- Interview Questions -->
+    <h2 class="section-heading">Practice Questions</h2>
+
+    {% if questions %}
+
+        {% for question in questions %}
+
+        <div class="question-card">
+
+            <div class="question-meta">
+                <span class="meta-badge">{{ question.category }}</span>
+                <span class="meta-badge">{{ question.topic }}</span>
+            </div>
+
+            <h3>
+                {{ loop.index }}. {{ question.question }}
+            </h3>
+
+            <div class="answer-box"
+                 id="answer-{{ question.id }}">
+
+                <strong>Sample Answer:</strong>
+                <p>{{ question.answer }}</p>
+
+            </div>
+
+            <div class="question-actions">
+
+                <button type="button"
+                        class="action-btn answer-btn"
+                        onclick="toggleAnswer({{ question.id }})">
+                    Show Answer
+                </button>
+
+                <form method="POST"
+                      action="{{ url_for('interview') }}">
+
+                    <input type="hidden"
+                           name="question_id"
+                           value="{{ question.id }}">
+
+                    <button type="submit"
+                            class="action-btn complete-btn">
+
+                        {% if question.completed %}
+                            Mark as Not Completed
+                        {% else %}
+                            Mark as Completed
+                        {% endif %}
+
+                    </button>
+
+                </form>
+
+            </div>
+
+            {% if question.completed %}
+                <p class="completed-label">
+                    ✓ Completed
+                </p>
+            {% endif %}
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty-message">
+            <h3>No questions found.</h3>
+            <p>Try selecting another category or topic.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+<script>
+    function toggleAnswer(questionId) {
+        const answer = document.getElementById("answer-" + questionId);
+        const button = answer.previousElementSibling.querySelector(".answer-btn");
+
+        answer.classList.toggle("show");
+
+        if (answer.classList.contains("show")) {
+            button.textContent = "Hide Answer";
+        } else {
+            button.textContent = "Show Answer";
+        }
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,131 @@
+
+/* ========================================
+   CAMPUS PLACEMENT TRACKER
+   CHART AND PERFORMANCE INSIGHTS STYLES
+======================================== */
+
+/* Chart Section */
+.chart-section {
+    margin-top: 30px;
+    margin-bottom: 30px;
+}
+
+.chart-section h2 {
+    color: #1e293b;
+    font-size: 24px;
+    margin-bottom: 20px;
+}
+
+/* Chart Grid */
+.chart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+    margin-top: 20px;
+}
+
+/* Individual Chart Card */
+.chart-card {
+    background-color: #ffffff;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+    border: 1px solid #e5e7eb;
+    min-width: 0;
+}
+
+.chart-card h3 {
+    color: #334155;
+    font-size: 18px;
+    margin-bottom: 18px;
+    text-align: center;
+}
+
+/* Chart Area */
+.chart-container {
+    position: relative;
+    width: 100%;
+    height: 300px;
+}
+
+/* Empty Chart Message */
+.empty-chart {
+    text-align: center;
+    color: #64748b;
+    font-size: 14px;
+    padding: 40px 15px;
+}
+
+/* ========================================
+   APTITUDE PROGRESS BAR
+======================================== */
+
+.aptitude-progress {
+    margin-top: 20px;
+}
+
+.progress-item {
+    margin-bottom: 18px;
+}
+
+.progress-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 7px;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 12px;
+    background-color: #e2e8f0;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3b82f6, #06b6d4);
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+/* ========================================
+   RESPONSIVE DESIGN
+======================================== */
+
+@media screen and (max-width: 768px) {
+    .chart-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .chart-card {
+        padding: 16px;
+    }
+
+    .chart-container {
+        height: 260px;
+    }
+
+    .chart-section h2 {
+        font-size: 21px;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .chart-container {
+        height: 220px;
+    }
+
+    .chart-card h3 {
+        font-size: 16px;
+    }
+
+    .progress-label {
+        font-size: 13px;
+    }
+}

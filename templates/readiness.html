@@ -1,0 +1,475 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Placement Readiness | Campus Placement Tracker</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f4f7fc;
+            color: #26344d;
+            padding: 30px 18px;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: auto;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .top-bar h1 {
+            font-size: 27px;
+            color: #1e3155;
+        }
+
+        .subtitle {
+            color: #77849a;
+            margin-top: 6px;
+            font-size: 14px;
+        }
+
+        .back-link {
+            text-decoration: none;
+            background: #e8efff;
+            color: #3158a5;
+            padding: 11px 17px;
+            border-radius: 9px;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            background: #dbe6ff;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            border-radius: 15px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 18px rgba(35, 55, 90, 0.06);
+        }
+
+        .card h2 {
+            font-size: 19px;
+            color: #263b61;
+            margin-bottom: 22px;
+        }
+
+        .overview {
+            text-align: center;
+            padding: 35px 20px;
+        }
+
+        .overview h2 {
+            margin-bottom: 5px;
+        }
+
+        .overview-subtitle {
+            color: #8994a8;
+            font-size: 14px;
+        }
+
+        .score-circle {
+            width: 205px;
+            height: 205px;
+            border-radius: 50%;
+            background: #f0f4ff;
+            border: 12px solid #4568bd;
+            margin: 28px auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 5px 20px rgba(69, 104, 189, 0.12);
+        }
+
+        .score-number {
+            font-size: 54px;
+            font-weight: 800;
+            color: #294a91;
+            line-height: 1.1;
+        }
+
+        .score-label {
+            color: #77849a;
+            font-size: 14px;
+            margin-top: 7px;
+        }
+
+        .level {
+            display: inline-block;
+            background: #e8f3ff;
+            color: #2456a5;
+            padding: 10px 22px;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            color: #77849a;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .score-row {
+            margin-bottom: 28px;
+        }
+
+        .score-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .score-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 11px;
+            font-size: 15px;
+            font-weight: 650;
+        }
+
+        .score-value {
+            color: #3158a5;
+            white-space: nowrap;
+        }
+
+        .progress-track {
+            height: 12px;
+            background: #edf0f6;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4167b7, #7194e5);
+            border-radius: 20px;
+        }
+
+        .details {
+            color: #8792a5;
+            font-size: 13px;
+            margin-top: 9px;
+        }
+
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .tip {
+            background: #f7f9fd;
+            border: 1px solid #edf0f6;
+            padding: 18px;
+            border-radius: 11px;
+        }
+
+        .tip h3 {
+            color: #3158a5;
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .tip p {
+            color: #748198;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .note {
+            background: #f0f4ff;
+            border-left: 4px solid #4568bd;
+            padding: 16px 18px;
+            border-radius: 8px;
+            color: #63718a;
+            font-size: 13px;
+            line-height: 1.7;
+            margin-top: 20px;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 13px;
+            margin: 28px 0 10px;
+        }
+
+        .button {
+            display: inline-block;
+            background: #365da9;
+            color: white;
+            padding: 13px 22px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .button:hover {
+            background: #254581;
+            transform: translateY(-2px);
+        }
+
+        .button.secondary {
+            background: white;
+            color: #365da9;
+            border: 1px solid #365da9;
+        }
+
+        .button.secondary:hover {
+            background: #edf2ff;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 18px 12px;
+            }
+
+            .card {
+                padding: 21px 17px;
+            }
+
+            .top-bar h1 {
+                font-size: 22px;
+            }
+
+            .tips-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .score-circle {
+                width: 175px;
+                height: 175px;
+            }
+
+            .score-number {
+                font-size: 45px;
+            }
+
+            .score-heading {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="top-bar">
+        <div>
+            <h1>🎯 Placement Readiness Score</h1>
+            <p class="subtitle">Track your preparation and improve your placement performance.</p>
+        </div>
+
+        <a href="{{ url_for('home') }}" class="back-link">
+            ← Dashboard
+        </a>
+    </div>
+
+    <div class="card overview">
+
+        <h2>Your Overall Preparation</h2>
+        <p class="overview-subtitle">Your preparation score out of 100</p>
+
+        <div class="score-circle">
+            <div class="score-number">{{ total_score }}</div>
+            <div class="score-label">OUT OF 100</div>
+        </div>
+
+        <div class="level">{{ readiness_level }}</div>
+
+        <p class="description">
+            Your placement preparation progress is calculated from
+            your recorded activities across all modules.
+        </p>
+
+    </div>
+
+    <div class="card">
+
+        <h2>📊 Individual Performance Scores</h2>
+
+        <div class="score-row">
+            <div class="score-heading">
+                <span>💻 Coding Practice</span>
+                <span class="score-value">{{ coding_score }} / 25</span>
+            </div>
+
+            <div class="progress-track">
+                <div class="progress-fill"
+                     style="width: {{ coding_score / 25 * 100 }}%;">
+                </div>
+            </div>
+
+            <div class="details">
+                Problems recorded: {{ coding_count }}
+            </div>
+        </div>
+
+        <div class="score-row">
+            <div class="score-heading">
+                <span>🧠 Aptitude Practice</span>
+                <span class="score-value">{{ aptitude_score }} / 20</span>
+            </div>
+
+            <div class="progress-track">
+                <div class="progress-fill"
+                     style="width: {{ aptitude_score / 20 * 100 }}%;">
+                </div>
+            </div>
+
+            <div class="details">
+                Overall accuracy: {{ aptitude_accuracy }}%
+            </div>
+        </div>
+
+        <div class="score-row">
+            <div class="score-heading">
+                <span>🏢 Job Applications</span>
+                <span class="score-value">{{ job_score }} / 15</span>
+            </div>
+
+            <div class="progress-track">
+                <div class="progress-fill"
+                     style="width: {{ job_score / 15 * 100 }}%;">
+                </div>
+            </div>
+
+            <div class="details">
+                Applications recorded: {{ job_count }}
+            </div>
+        </div>
+
+        <div class="score-row">
+            <div class="score-heading">
+                <span>🎤 Mock Interview</span>
+                <span class="score-value">{{ interview_score }} / 25</span>
+            </div>
+
+            <div class="progress-track">
+                <div class="progress-fill"
+                     style="width: {{ interview_score / 25 * 100 }}%;">
+                </div>
+            </div>
+
+            <div class="details">
+                Questions completed: {{ completed_questions }} / {{ total_questions }}
+            </div>
+        </div>
+
+        <div class="score-row">
+            <div class="score-heading">
+                <span>📚 Daily Study Planner</span>
+                <span class="score-value">{{ planner_score }} / 15</span>
+            </div>
+
+            <div class="progress-track">
+                <div class="progress-fill"
+                     style="width: {{ planner_score / 15 * 100 }}%;">
+                </div>
+            </div>
+
+            <div class="details">
+                Tasks completed: {{ completed_tasks }} / {{ total_tasks }}
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2>💡 How to Improve Your Score</h2>
+
+        <div class="tips-grid">
+
+            <div class="tip">
+                <h3>💻 Coding Practice</h3>
+                <p>
+                    Solve more programming problems and practise
+                    different difficulty levels regularly.
+                </p>
+            </div>
+
+            <div class="tip">
+                <h3>🧠 Aptitude Practice</h3>
+                <p>
+                    Practise quantitative aptitude, logical reasoning
+                    and verbal ability to improve accuracy.
+                </p>
+            </div>
+
+            <div class="tip">
+                <h3>🏢 Job Applications</h3>
+                <p>
+                    Track relevant company applications and
+                    regularly check their recruitment updates.
+                </p>
+            </div>
+
+            <div class="tip">
+                <h3>🎤 Mock Interview</h3>
+                <p>
+                    Complete technical and HR questions.
+                    Practise explaining your answers confidently.
+                </p>
+            </div>
+
+            <div class="tip">
+                <h3>📚 Study Planner</h3>
+                <p>
+                    Create realistic daily study goals and
+                    complete your planned tasks consistently.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="note">
+            <strong>Note:</strong> This score is an indicative measure
+            of your recorded preparation activities. It is not a
+            guarantee of placement or job selection.
+        </div>
+
+    </div>
+
+    <div class="buttons">
+
+        <a href="{{ url_for('home') }}" class="button">
+            ← Back to Dashboard
+        </a>
+
+        <a href="{{ url_for('planner') }}" class="button secondary">
+            📚 Open Study Planner
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

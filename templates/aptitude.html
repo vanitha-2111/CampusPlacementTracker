@@ -1,0 +1,332 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aptitude Practice Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header p {
+            color: #64748b;
+            margin-top: 8px;
+        }
+
+        .aptitude-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 22px;
+            align-items: start;
+        }
+
+        .aptitude-card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 22px;
+        }
+
+        .aptitude-card h2 {
+            color: #1e293b;
+            margin-bottom: 20px;
+        }
+
+        .aptitude-card label {
+            display: block;
+            margin: 14px 0 7px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .aptitude-card input,
+        .aptitude-card select {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            box-sizing: border-box;
+            background: white;
+        }
+
+        .aptitude-card button {
+            margin-top: 18px;
+            width: 100%;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .filter-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+
+        .filter-actions button {
+            width: auto;
+            margin: 0;
+        }
+
+        .clear-link {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .aptitude-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        .aptitude-table th {
+            background: #eff6ff;
+            color: #1e40af;
+            padding: 14px;
+            text-align: left;
+        }
+
+        .aptitude-table td {
+            padding: 14px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .accuracy-badge {
+            background: #dcfce7;
+            color: #166534;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .action-links {
+            white-space: nowrap;
+        }
+
+        .action-links a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .action-links .delete-link {
+            color: #dc2626;
+        }
+
+        .empty-message {
+            color: #64748b;
+            padding: 20px 0;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        @media (max-width: 900px) {
+            .aptitude-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .aptitude-card {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="page-header">
+        <h1>Aptitude Practice Tracker</h1>
+        <p>Track your aptitude preparation and improve your accuracy.</p>
+    </div>
+
+    <div class="aptitude-grid">
+
+        <!-- Add Aptitude Practice -->
+        <div class="aptitude-card">
+
+            <h2>Add Aptitude Practice</h2>
+
+            <form method="POST">
+
+                <label>Topic</label>
+                <select name="topic" required>
+                    <option value="">Select Topic</option>
+                    <option value="Percentages">Percentages</option>
+                    <option value="Profit and Loss">Profit and Loss</option>
+                    <option value="Time and Work">Time and Work</option>
+                    <option value="Time and Distance">Time and Distance</option>
+                    <option value="Number System">Number System</option>
+                    <option value="Ratio and Proportion">Ratio and Proportion</option>
+                    <option value="Averages">Averages</option>
+                    <option value="Probability">Probability</option>
+                    <option value="Logical Reasoning">Logical Reasoning</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                <label>Questions Attempted</label>
+                <input type="number" name="attempted" min="0" required>
+
+                <label>Correct Answers</label>
+                <input type="number" name="correct" min="0" required>
+
+                <label>Practice Date</label>
+                <input type="date" name="practice_date" required>
+
+                <button type="submit">Add Practice</button>
+
+            </form>
+
+        </div>
+
+        <!-- Search and Filter -->
+        <div class="aptitude-card">
+
+            <h2>Search and Filter</h2>
+
+            <form method="GET" action="{{ url_for('aptitude') }}">
+
+                <div class="filter-grid">
+
+                    <div>
+                        <label>Search Topic</label>
+                        <input
+                            type="text"
+                            name="search"
+                            placeholder="Search aptitude topic..."
+                            value="{{ search }}"
+                        >
+                    </div>
+
+                    <div>
+                        <label>Filter by Topic</label>
+                        <select name="topic">
+                            <option value="">All Topics</option>
+                            <option value="Percentages" {% if topic_filter == 'Percentages' %}selected{% endif %}>Percentages</option>
+                            <option value="Profit and Loss" {% if topic_filter == 'Profit and Loss' %}selected{% endif %}>Profit and Loss</option>
+                            <option value="Time and Work" {% if topic_filter == 'Time and Work' %}selected{% endif %}>Time and Work</option>
+                            <option value="Time and Distance" {% if topic_filter == 'Time and Distance' %}selected{% endif %}>Time and Distance</option>
+                            <option value="Number System" {% if topic_filter == 'Number System' %}selected{% endif %}>Number System</option>
+                            <option value="Ratio and Proportion" {% if topic_filter == 'Ratio and Proportion' %}selected{% endif %}>Ratio and Proportion</option>
+                            <option value="Averages" {% if topic_filter == 'Averages' %}selected{% endif %}>Averages</option>
+                            <option value="Probability" {% if topic_filter == 'Probability' %}selected{% endif %}>Probability</option>
+                            <option value="Logical Reasoning" {% if topic_filter == 'Logical Reasoning' %}selected{% endif %}>Logical Reasoning</option>
+                            <option value="Other" {% if topic_filter == 'Other' %}selected{% endif %}>Other</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="filter-actions">
+                    <button type="submit">Search / Filter</button>
+                    <a class="clear-link" href="{{ url_for('aptitude') }}">Clear Filters</a>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- Aptitude History -->
+    <div class="aptitude-card">
+
+        <h2>Aptitude Practice History</h2>
+
+        {% if records %}
+
+        <div class="table-wrapper">
+
+            <table class="aptitude-table">
+
+                <thead>
+                    <tr>
+                        <th>Topic</th>
+                        <th>Attempted</th>
+                        <th>Correct</th>
+                        <th>Accuracy</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in records %}
+
+                    <tr>
+                        <td><strong>{{ record[1] }}</strong></td>
+                        <td>{{ record[2] }}</td>
+                        <td>{{ record[3] }}</td>
+
+                        <td>
+                            <span class="accuracy-badge">
+                                {{ record[4] }}%
+                            </span>
+                        </td>
+
+                        <td>{{ record[5] }}</td>
+
+                        <td class="action-links">
+                            <a href="{{ url_for('edit_aptitude', record_id=record[0]) }}">Edit</a>
+                            |
+                            <a
+                                href="{{ url_for('delete_aptitude', record_id=record[0]) }}"
+                                class="delete-link"
+                                onclick="return confirm('Are you sure you want to delete this record?')"
+                            >Delete</a>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+            <p class="empty-message">No matching aptitude records found. Add your first practice record!</p>
+
+        {% endif %}
+
+    </div>
+
+    <a href="{{ url_for('home') }}" class="back-link">← Back to Dashboard</a>
+
+</div>
+
+</body>
+</html>

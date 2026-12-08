@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Aptitude Record | Campus Placement Tracker</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f4f7fc;
+            color: #26344d;
+            min-height: 100vh;
+            padding: 35px 15px;
+        }
+
+        .container {
+            max-width: 620px;
+            margin: 30px auto;
+        }
+
+        .header {
+            margin-bottom: 22px;
+        }
+
+        .header h1 {
+            color: #1e3155;
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #8490a4;
+            font-size: 14px;
+        }
+
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 18px rgba(35, 55, 90, 0.07);
+        }
+
+        .form-card h2 {
+            font-size: 19px;
+            color: #29436f;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #43516a;
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #dce3ef;
+            border-radius: 8px;
+            background: #fbfcff;
+            color: #34425b;
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: #4568bd;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(69, 104, 189, 0.10);
+        }
+
+        .hint {
+            color: #8792a5;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 28px;
+        }
+
+        button, .cancel-btn {
+            padding: 13px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button {
+            flex: 1;
+            border: none;
+            background: #365da9;
+            color: white;
+        }
+
+        button:hover {
+            background: #254581;
+        }
+
+        .cancel-btn {
+            flex: 1;
+            background: #edf1f8;
+            color: #52627d;
+        }
+
+        .cancel-btn:hover {
+            background: #e0e7f2;
+        }
+
+        @media (max-width: 500px) {
+            .form-card {
+                padding: 22px 18px;
+            }
+
+            .header h1 {
+                font-size: 23px;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>✏️ Edit Aptitude Record</h1>
+        <p>Update your aptitude practice performance.</p>
+    </div>
+
+    <div class="form-card">
+
+        <h2>Practice Details</h2>
+
+        <form method="POST">
+
+            <div class="form-group">
+                <label>Topic</label>
+
+                <select name="topic" required>
+                    <option value="Percentages" {% if record[1] == 'Percentages' %}selected{% endif %}>Percentages</option>
+                    <option value="Profit and Loss" {% if record[1] == 'Profit and Loss' %}selected{% endif %}>Profit and Loss</option>
+                    <option value="Time and Work" {% if record[1] == 'Time and Work' %}selected{% endif %}>Time and Work</option>
+                    <option value="Time and Distance" {% if record[1] == 'Time and Distance' %}selected{% endif %}>Time and Distance</option>
+                    <option value="Number System" {% if record[1] == 'Number System' %}selected{% endif %}>Number System</option>
+                    <option value="Ratio and Proportion" {% if record[1] == 'Ratio and Proportion' %}selected{% endif %}>Ratio and Proportion</option>
+                    <option value="Averages" {% if record[1] == 'Averages' %}selected{% endif %}>Averages</option>
+                    <option value="Probability" {% if record[1] == 'Probability' %}selected{% endif %}>Probability</option>
+                    <option value="Logical Reasoning" {% if record[1] == 'Logical Reasoning' %}selected{% endif %}>Logical Reasoning</option>
+                    <option value="Other" {% if record[1] == 'Other' %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Questions Attempted</label>
+
+                <input
+                    type="number"
+                    name="attempted"
+                    min="0"
+                    value="{{ record[2] }}"
+                    required
+                >
+
+            </div>
+
+            <div class="form-group">
+                <label>Correct Answers</label>
+
+                <input
+                    type="number"
+                    name="correct"
+                    min="0"
+                    value="{{ record[3] }}"
+                    required
+                >
+
+                <p class="hint">
+                    Correct answers should not exceed questions attempted.
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label>Practice Date</label>
+
+                <input
+                    type="date"
+                    name="practice_date"
+                    value="{{ record[5] }}"
+                    required
+                >
+            </div>
+
+            <div class="buttons">
+                <button type="submit">✓ Update Record</button>
+
+                <a href="{{ url_for('aptitude') }}" class="cancel-btn">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

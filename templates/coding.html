@@ -1,0 +1,561 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coding Practice | CampusTrack</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .page-wrapper {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-header p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .back-link {
+            background: #e2e8f0;
+            color: #334155;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .coding-grid {
+            display: grid;
+            grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.6fr);
+            gap: 22px;
+            align-items: start;
+        }
+
+        .coding-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+            margin-bottom: 22px;
+        }
+
+        .coding-card h2 {
+            font-size: 19px;
+            margin-bottom: 8px;
+        }
+
+        .card-description {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .coding-card button {
+            width: 100%;
+        }
+
+        .filter-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .filter-form .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-actions button {
+            width: auto;
+        }
+
+        .clear-btn {
+            background: #e2e8f0;
+            color: #334155;
+            padding: 11px 16px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .clear-btn:hover {
+            background: #cbd5e1;
+            color: #0f172a;
+        }
+
+        .records-section {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 22px;
+            margin-top: 22px;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+        }
+
+        .records-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .records-header h2 {
+            font-size: 19px;
+        }
+
+        .record-count {
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 15px;
+        }
+
+        .table-container table {
+            min-width: 650px;
+            box-shadow: none;
+            margin: 0;
+        }
+
+        .difficulty {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .easy {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .hard {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .action-links {
+            white-space: nowrap;
+        }
+
+        .action-links a {
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .edit-link {
+            color: #2563eb;
+        }
+
+        .delete-link {
+            color: #dc2626;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 15px;
+            color: #64748b;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 800px) {
+            .coding-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .filter-form {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-form .full-width {
+                grid-column: auto;
+            }
+
+            .page-wrapper {
+                padding: 0 12px;
+            }
+
+            .coding-card,
+            .records-section {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page-wrapper">
+
+    <!-- HEADER -->
+
+    <header class="page-header">
+
+        <div>
+            <h1>💻 Coding Practice</h1>
+
+            <p>
+                Track your coding problems and improve your programming skills.
+            </p>
+        </div>
+
+        <a href="{{ url_for('home') }}" class="back-link">
+            ← Dashboard
+        </a>
+
+    </header>
+
+
+    <div class="coding-grid">
+
+        <!-- ADD CODING PROBLEM -->
+
+        <section class="coding-card">
+
+            <h2>➕ Add Coding Problem</h2>
+
+            <p class="card-description">
+                Record a new problem you've solved.
+            </p>
+
+            <form method="POST">
+
+                <label>Problem Name</label>
+
+                <input
+                    type="text"
+                    name="problem_name"
+                    placeholder="Enter problem name"
+                    required
+                >
+
+                <label>Platform</label>
+
+                <select name="platform" required>
+
+                    <option value="">Select Platform</option>
+                    <option value="LeetCode">LeetCode</option>
+                    <option value="HackerRank">HackerRank</option>
+                    <option value="GeeksforGeeks">GeeksforGeeks</option>
+                    <option value="CodeChef">CodeChef</option>
+                    <option value="Codeforces">Codeforces</option>
+                    <option value="Other">Other</option>
+
+                </select>
+
+                <label>Difficulty</label>
+
+                <select name="difficulty" required>
+
+                    <option value="">Select Difficulty</option>
+                    <option value="Easy">Easy</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Hard">Hard</option>
+
+                </select>
+
+                <label>Practice Date</label>
+
+                <input
+                    type="date"
+                    name="practice_date"
+                    required
+                >
+
+                <button type="submit">
+                    + Add Coding Problem
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- SEARCH AND FILTER -->
+
+        <section class="coding-card">
+
+            <h2>🔍 Search and Filter</h2>
+
+            <p class="card-description">
+                Quickly find your coding practice records.
+            </p>
+
+            <form method="GET"
+                  action="{{ url_for('coding') }}"
+                  class="filter-form">
+
+                <div class="full-width">
+
+                    <label>Search Problem Name</label>
+
+                    <input
+                        type="text"
+                        name="search"
+                        placeholder="Search problem..."
+                        value="{{ search }}"
+                    >
+
+                </div>
+
+
+                <div>
+
+                    <label>Platform</label>
+
+                    <select name="platform">
+
+                        <option value="">All Platforms</option>
+
+                        <option value="LeetCode"
+                            {% if platform_filter == 'LeetCode' %}selected{% endif %}>
+                            LeetCode
+                        </option>
+
+                        <option value="HackerRank"
+                            {% if platform_filter == 'HackerRank' %}selected{% endif %}>
+                            HackerRank
+                        </option>
+
+                        <option value="GeeksforGeeks"
+                            {% if platform_filter == 'GeeksforGeeks' %}selected{% endif %}>
+                            GeeksforGeeks
+                        </option>
+
+                        <option value="CodeChef"
+                            {% if platform_filter == 'CodeChef' %}selected{% endif %}>
+                            CodeChef
+                        </option>
+
+                        <option value="Codeforces"
+                            {% if platform_filter == 'Codeforces' %}selected{% endif %}>
+                            Codeforces
+                        </option>
+
+                        <option value="Other"
+                            {% if platform_filter == 'Other' %}selected{% endif %}>
+                            Other
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div>
+
+                    <label>Difficulty</label>
+
+                    <select name="difficulty">
+
+                        <option value="">All Difficulties</option>
+
+                        <option value="Easy"
+                            {% if difficulty_filter == 'Easy' %}selected{% endif %}>
+                            Easy
+                        </option>
+
+                        <option value="Medium"
+                            {% if difficulty_filter == 'Medium' %}selected{% endif %}>
+                            Medium
+                        </option>
+
+                        <option value="Hard"
+                            {% if difficulty_filter == 'Hard' %}selected{% endif %}>
+                            Hard
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="full-width filter-actions">
+
+                    <button type="submit">
+                        Apply Filters
+                    </button>
+
+                    <a href="{{ url_for('coding') }}"
+                       class="clear-btn">
+                        Clear Filters
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </div>
+
+
+    <!-- CODING HISTORY -->
+
+    <section class="records-section">
+
+        <div class="records-header">
+
+            <h2>📚 Coding Practice History</h2>
+
+            <span class="record-count">
+                {{ records|length }} Records
+            </span>
+
+        </div>
+
+        {% if records %}
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>Problem Name</th>
+                        <th>Platform</th>
+                        <th>Difficulty</th>
+                        <th>Practice Date</th>
+                        <th>Actions</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for record in records %}
+
+                    <tr>
+
+                        <td>
+                            <strong>{{ record[1] }}</strong>
+                        </td>
+
+                        <td>{{ record[2] }}</td>
+
+                        <td>
+
+                            {% if record[3] == 'Easy' %}
+
+                                <span class="difficulty easy">
+                                    Easy
+                                </span>
+
+                            {% elif record[3] == 'Medium' %}
+
+                                <span class="difficulty medium">
+                                    Medium
+                                </span>
+
+                            {% elif record[3] == 'Hard' %}
+
+                                <span class="difficulty hard">
+                                    Hard
+                                </span>
+
+                            {% else %}
+
+                                {{ record[3] }}
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>{{ record[4] }}</td>
+
+                        <td class="action-links">
+
+                            <a
+                                href="{{ url_for('edit_coding', record_id=record[0]) }}"
+                                class="edit-link">
+                                Edit
+                            </a>
+
+                            |
+
+                            <a
+                                href="{{ url_for('delete_coding', record_id=record[0]) }}"
+                                class="delete-link"
+                                onclick="return confirm('Are you sure you want to delete this record?')">
+                                Delete
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+
+            <h3>📝 No Coding Records Found</h3>
+
+            <p>
+                Add your first coding problem or change your search filters.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <footer class="dashboard-footer">
+        Campus Placement Preparation & Tracker
+    </footer>
+
+</div>
+
+</body>
+</html>

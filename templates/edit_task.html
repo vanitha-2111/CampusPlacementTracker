@@ -1,0 +1,245 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Study Task | Campus Placement Tracker</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f4f7fc;
+            color: #26344d;
+            min-height: 100vh;
+            padding: 35px 15px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 30px auto;
+        }
+
+        .header {
+            margin-bottom: 22px;
+        }
+
+        .header h1 {
+            color: #1e3155;
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #8490a4;
+            font-size: 14px;
+        }
+
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 18px rgba(35, 55, 90, 0.07);
+        }
+
+        .form-card h2 {
+            font-size: 19px;
+            color: #29436f;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #43516a;
+            margin-bottom: 8px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #dce3ef;
+            border-radius: 8px;
+            background: #fbfcff;
+            color: #34425b;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #4568bd;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(69, 104, 189, 0.10);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .hint {
+            color: #8792a5;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 28px;
+        }
+
+        button, .back-btn {
+            flex: 1;
+            display: inline-block;
+            padding: 13px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button {
+            border: none;
+            background: #365da9;
+            color: white;
+        }
+
+        button:hover {
+            background: #254581;
+        }
+
+        .back-btn {
+            background: #edf1f8;
+            color: #52627d;
+        }
+
+        .back-btn:hover {
+            background: #e0e7f2;
+        }
+
+        @media (max-width: 500px) {
+            .form-card {
+                padding: 22px 18px;
+            }
+
+            .header h1 {
+                font-size: 23px;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>✏️ Edit Study Task</h1>
+        <p>Update your daily study plan and task details.</p>
+    </div>
+
+    <div class="form-card">
+
+        <h2>Task Details</h2>
+
+        <form method="POST">
+
+            <div class="form-group">
+                <label for="task_title">Task Title</label>
+
+                <input
+                    type="text"
+                    id="task_title"
+                    name="task_title"
+                    value="{{ task['task_title'] }}"
+                    placeholder="Enter your study task"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="category">Category</label>
+
+                <select id="category" name="category" required>
+                    {% for category in [
+                        'Coding',
+                        'Aptitude',
+                        'DSA',
+                        'Core Subjects',
+                        'Mock Interview',
+                        'Project Work',
+                        'Other'
+                    ] %}
+                        <option value="{{ category }}"
+                            {% if task['category'] == category %}selected{% endif %}>
+                            {{ category }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+
+                <textarea
+                    id="description"
+                    name="description"
+                    placeholder="Enter task description..."
+                >{{ task['description'] or '' }}</textarea>
+
+                <p class="hint">
+                    Add details about what you plan to study or complete.
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label for="task_date">Task Date</label>
+
+                <input
+                    type="date"
+                    id="task_date"
+                    name="task_date"
+                    value="{{ task['task_date'] }}"
+                    required
+                >
+            </div>
+
+            <div class="buttons">
+                <button type="submit">✓ Save Changes</button>
+
+                <a href="{{ url_for('planner') }}" class="back-btn">
+                    Back to Planner
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

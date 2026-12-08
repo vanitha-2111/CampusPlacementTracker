@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Coding Record | Campus Placement Tracker</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f4f7fc;
+            color: #26344d;
+            min-height: 100vh;
+            padding: 35px 15px;
+        }
+
+        .container {
+            max-width: 620px;
+            margin: 30px auto;
+        }
+
+        .header {
+            margin-bottom: 22px;
+        }
+
+        .header h1 {
+            color: #1e3155;
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #8490a4;
+            font-size: 14px;
+        }
+
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 18px rgba(35, 55, 90, 0.07);
+        }
+
+        .form-card h2 {
+            font-size: 19px;
+            color: #29436f;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #43516a;
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #dce3ef;
+            border-radius: 8px;
+            background: #fbfcff;
+            color: #34425b;
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: #4568bd;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(69, 104, 189, 0.10);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 28px;
+        }
+
+        button, .cancel-btn {
+            padding: 13px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button {
+            flex: 1;
+            border: none;
+            background: #365da9;
+            color: white;
+        }
+
+        button:hover {
+            background: #254581;
+        }
+
+        .cancel-btn {
+            flex: 1;
+            background: #edf1f8;
+            color: #52627d;
+        }
+
+        .cancel-btn:hover {
+            background: #e0e7f2;
+        }
+
+        @media (max-width: 500px) {
+            .form-card {
+                padding: 22px 18px;
+            }
+
+            .header h1 {
+                font-size: 23px;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>✏️ Edit Coding Record</h1>
+        <p>Update your coding practice details.</p>
+    </div>
+
+    <div class="form-card">
+
+        <h2>Problem Details</h2>
+
+        <form method="POST">
+
+            <div class="form-group">
+                <label>Problem Name</label>
+                <input
+                    type="text"
+                    name="problem_name"
+                    value="{{ record[1] }}"
+                    placeholder="Enter problem name"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label>Platform</label>
+                <select name="platform" required>
+                    <option value="LeetCode" {% if record[2] == 'LeetCode' %}selected{% endif %}>LeetCode</option>
+                    <option value="HackerRank" {% if record[2] == 'HackerRank' %}selected{% endif %}>HackerRank</option>
+                    <option value="GeeksforGeeks" {% if record[2] == 'GeeksforGeeks' %}selected{% endif %}>GeeksforGeeks</option>
+                    <option value="CodeChef" {% if record[2] == 'CodeChef' %}selected{% endif %}>CodeChef</option>
+                    <option value="Codeforces" {% if record[2] == 'Codeforces' %}selected{% endif %}>Codeforces</option>
+                    <option value="Other" {% if record[2] == 'Other' %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Difficulty</label>
+                <select name="difficulty" required>
+                    <option value="Easy" {% if record[3] == 'Easy' %}selected{% endif %}>Easy</option>
+                    <option value="Medium" {% if record[3] == 'Medium' %}selected{% endif %}>Medium</option>
+                    <option value="Hard" {% if record[3] == 'Hard' %}selected{% endif %}>Hard</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Practice Date</label>
+                <input
+                    type="date"
+                    name="practice_date"
+                    value="{{ record[4] }}"
+                    required
+                >
+            </div>
+
+            <div class="buttons">
+                <button type="submit">✓ Update Record</button>
+
+                <a href="{{ url_for('coding') }}" class="cancel-btn">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

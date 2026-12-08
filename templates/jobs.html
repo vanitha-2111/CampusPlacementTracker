@@ -1,0 +1,363 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Application Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header p {
+            color: #64748b;
+            margin-top: 8px;
+        }
+
+        .jobs-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 22px;
+            align-items: start;
+        }
+
+        .jobs-card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 22px;
+        }
+
+        .jobs-card h2 {
+            color: #1e293b;
+            margin-bottom: 20px;
+        }
+
+        .jobs-card label {
+            display: block;
+            margin: 14px 0 7px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .jobs-card input,
+        .jobs-card select {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            box-sizing: border-box;
+            background: white;
+        }
+
+        .jobs-card button {
+            margin-top: 18px;
+            width: 100%;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .filter-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+
+        .filter-actions button {
+            width: auto;
+            margin: 0;
+        }
+
+        .clear-link {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .jobs-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        .jobs-table th {
+            background: #eff6ff;
+            color: #1e40af;
+            padding: 14px;
+            text-align: left;
+        }
+
+        .jobs-table td {
+            padding: 14px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .status-applied {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .status-assessment {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-interview {
+            background: #ede9fe;
+            color: #6d28d9;
+        }
+
+        .status-selected {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-rejected {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .action-links {
+            white-space: nowrap;
+        }
+
+        .action-links a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .action-links .delete-link {
+            color: #dc2626;
+        }
+
+        .empty-message {
+            color: #64748b;
+            padding: 20px 0;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        @media (max-width: 900px) {
+            .jobs-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .jobs-card {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="page-header">
+        <h1>Job Application Tracker</h1>
+        <p>Manage your job applications and track your placement opportunities.</p>
+    </div>
+
+    <div class="jobs-grid">
+
+        <!-- Add Job Application -->
+        <div class="jobs-card">
+
+            <h2>Add Job Application</h2>
+
+            <form method="POST">
+
+                <label>Company Name</label>
+                <input
+                    type="text"
+                    name="company"
+                    placeholder="Enter company name"
+                    required
+                >
+
+                <label>Job Role</label>
+                <input
+                    type="text"
+                    name="job_role"
+                    placeholder="Enter job role"
+                    required
+                >
+
+                <label>Application Date</label>
+                <input type="date" name="application_date" required>
+
+                <label>Application Status</label>
+                <select name="status" required>
+                    <option value="Applied">Applied</option>
+                    <option value="Assessment">Assessment</option>
+                    <option value="Interview">Interview</option>
+                    <option value="Selected">Selected</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+
+                <button type="submit">Add Application</button>
+
+            </form>
+
+        </div>
+
+        <!-- Search and Filter -->
+        <div class="jobs-card">
+
+            <h2>Search and Filter Applications</h2>
+
+            <form method="GET" action="{{ url_for('jobs') }}">
+
+                <div class="filter-grid">
+
+                    <div>
+                        <label>Search Company or Job Role</label>
+                        <input
+                            type="text"
+                            name="search"
+                            placeholder="Search company or role..."
+                            value="{{ search }}"
+                        >
+                    </div>
+
+                    <div>
+                        <label>Filter by Application Status</label>
+                        <select name="status">
+                            <option value="">All Statuses</option>
+                            <option value="Applied" {% if status_filter == 'Applied' %}selected{% endif %}>Applied</option>
+                            <option value="Assessment" {% if status_filter == 'Assessment' %}selected{% endif %}>Assessment</option>
+                            <option value="Interview" {% if status_filter == 'Interview' %}selected{% endif %}>Interview</option>
+                            <option value="Selected" {% if status_filter == 'Selected' %}selected{% endif %}>Selected</option>
+                            <option value="Rejected" {% if status_filter == 'Rejected' %}selected{% endif %}>Rejected</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="filter-actions">
+                    <button type="submit">Search / Filter</button>
+                    <a class="clear-link" href="{{ url_for('jobs') }}">Clear Filters</a>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- Job Application History -->
+    <div class="jobs-card">
+
+        <h2>Job Application History</h2>
+
+        {% if records %}
+
+        <div class="table-wrapper">
+
+            <table class="jobs-table">
+
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Job Role</th>
+                        <th>Application Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in records %}
+
+                    <tr>
+                        <td><strong>{{ record[1] }}</strong></td>
+                        <td>{{ record[2] }}</td>
+                        <td>{{ record[3] }}</td>
+
+                        <td>
+                            {% if record[4] == 'Applied' %}
+                                <span class="status-badge status-applied">Applied</span>
+                            {% elif record[4] == 'Assessment' %}
+                                <span class="status-badge status-assessment">Assessment</span>
+                            {% elif record[4] == 'Interview' %}
+                                <span class="status-badge status-interview">Interview</span>
+                            {% elif record[4] == 'Selected' %}
+                                <span class="status-badge status-selected">Selected</span>
+                            {% elif record[4] == 'Rejected' %}
+                                <span class="status-badge status-rejected">Rejected</span>
+                            {% else %}
+                                <span class="status-badge">{{ record[4] }}</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="action-links">
+                            <a href="{{ url_for('edit_job', record_id=record[0]) }}">Edit</a>
+                            |
+                            <a
+                                href="{{ url_for('delete_job', record_id=record[0]) }}"
+                                class="delete-link"
+                                onclick="return confirm('Are you sure you want to delete this application?')"
+                            >Delete</a>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+            <p class="empty-message">No matching job applications found. Add your first application!</p>
+
+        {% endif %}
+
+    </div>
+
+    <a href="{{ url_for('home') }}" class="back-link">← Back to Dashboard</a>
+
+</div>
+
+</body>
+</html>

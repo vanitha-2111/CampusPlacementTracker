@@ -1,0 +1,525 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Study Planner</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .planner-container {
+            max-width: 1150px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: #64748b;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .planner-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 22px;
+            align-items: start;
+        }
+
+        .card {
+            background: white;
+            padding: 24px;
+            margin-bottom: 22px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .card h2 {
+            color: #1e293b;
+            margin-top: 0;
+            margin-bottom: 18px;
+        }
+
+        .card label {
+            display: block;
+            margin: 14px 0 7px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .card input,
+        .card select,
+        .card textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+            background: white;
+        }
+
+        .card textarea {
+            min-height: 85px;
+            resize: vertical;
+        }
+
+        .card button,
+        .btn {
+            display: inline-block;
+            padding: 11px 17px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 14px;
+        }
+
+        .card button:hover,
+        .btn:hover {
+            background: #1d4ed8;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .stat-box {
+            background: #eff6ff;
+            padding: 17px 10px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-box p {
+            color: #64748b;
+            font-size: 13px;
+            margin: 0 0 8px;
+        }
+
+        .stat-box h3 {
+            margin: 0;
+            color: #2563eb;
+            font-size: 25px;
+        }
+
+        .progress-track {
+            background: #e2e8f0;
+            height: 14px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #16a34a;
+            border-radius: 20px;
+            transition: width 0.3s ease;
+        }
+
+        .task {
+            border: 1px solid #e2e8f0;
+            padding: 20px;
+            border-radius: 11px;
+            margin-bottom: 16px;
+            background: #ffffff;
+        }
+
+        .task.completed {
+            border-left: 5px solid #16a34a;
+        }
+
+        .task.pending {
+            border-left: 5px solid #eab308;
+        }
+
+        .task h3 {
+            margin: 0 0 13px;
+            color: #1e293b;
+            font-size: 18px;
+        }
+
+        .task p {
+            color: #475569;
+            line-height: 1.6;
+            margin: 8px 0;
+        }
+
+        .status {
+            font-weight: 600;
+        }
+
+        .completed-text {
+            color: #15803d;
+        }
+
+        .pending-text {
+            color: #b45309;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .task-actions form {
+            margin: 0;
+        }
+
+        .task-actions button,
+        .task-actions .btn {
+            margin-top: 0;
+            padding: 9px 13px;
+            font-size: 13px;
+        }
+
+        .complete-btn {
+            background: #16a34a !important;
+        }
+
+        .complete-btn:hover {
+            background: #15803d !important;
+        }
+
+        .delete-btn {
+            background: #dc2626 !important;
+        }
+
+        .delete-btn:hover {
+            background: #b91c1c !important;
+        }
+
+        .edit-btn {
+            background: #475569;
+        }
+
+        .edit-btn:hover {
+            background: #334155;
+        }
+
+        .empty {
+            text-align: center;
+            color: #64748b;
+            padding: 30px 15px;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+
+        .date-label {
+            color: #475569;
+            margin-bottom: 18px;
+        }
+
+        @media(max-width: 900px) {
+            .planner-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 600px) {
+            .planner-container {
+                padding: 12px;
+            }
+
+            .card {
+                padding: 17px;
+            }
+
+            .task-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .task-actions form,
+            .task-actions form button,
+            .task-actions .btn {
+                width: 100%;
+                box-sizing: border-box;
+                text-align: center;
+            }
+
+            .stats {
+                gap: 9px;
+            }
+
+            .stat-box h3 {
+                font-size: 21px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="planner-container">
+
+    <a href="{{ url_for('home') }}" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+    <div class="page-header">
+        <h1>Daily Study Planner</h1>
+        <p>Plan your daily preparation, organize tasks and track your study progress.</p>
+    </div>
+
+    <div class="planner-grid">
+
+        <!-- Add Study Task -->
+        <div class="card">
+
+            <h2>+ Add New Study Task</h2>
+
+            <form method="POST" action="{{ url_for('planner') }}">
+
+                <label for="task_title">Task Title</label>
+                <input
+                    type="text"
+                    id="task_title"
+                    name="task_title"
+                    placeholder="Example: Practice Python programs"
+                    required
+                >
+
+                <label for="category">Category</label>
+                <select id="category" name="category" required>
+                    <option value="">Select Category</option>
+                    <option value="Coding">Coding</option>
+                    <option value="Aptitude">Aptitude</option>
+                    <option value="DSA">DSA</option>
+                    <option value="Core Subjects">Core Subjects</option>
+                    <option value="Mock Interview">Mock Interview</option>
+                    <option value="Project Work">Project Work</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                <label for="description">Description</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    placeholder="Enter task details..."
+                ></textarea>
+
+                <label for="task_date">Study Date</label>
+                <input
+                    type="date"
+                    id="task_date"
+                    name="task_date"
+                    value="{{ selected_date }}"
+                    required
+                >
+
+                <button type="submit">Add Study Task</button>
+
+            </form>
+
+        </div>
+
+        <!-- Select Study Date -->
+        <div class="card">
+
+            <h2>Select Study Date</h2>
+
+            <form method="GET" action="{{ url_for('planner') }}">
+
+                <label for="filter_date">Choose Date</label>
+                <input
+                    type="date"
+                    id="filter_date"
+                    name="date"
+                    value="{{ selected_date }}"
+                    required
+                >
+
+                <button type="submit">View Tasks</button>
+
+            </form>
+
+            <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 25px 0;">
+
+            <h3 style="color: #334155;">Selected Date</h3>
+            <p style="color: #2563eb; font-weight: 600;">
+                {{ selected_date }}
+            </p>
+
+            <p style="color: #64748b; font-size: 14px;">
+                Select a date to view your planned study activities.
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- Progress Summary -->
+    <div class="card">
+
+        <h2>Study Progress Overview</h2>
+
+        <div class="stats">
+
+            <div class="stat-box">
+                <p>Total Tasks</p>
+                <h3>{{ total_tasks }}</h3>
+            </div>
+
+            <div class="stat-box">
+                <p>Completed</p>
+                <h3>{{ completed_tasks }}</h3>
+            </div>
+
+            <div class="stat-box">
+                <p>Pending</p>
+                <h3>{{ pending_tasks }}</h3>
+            </div>
+
+            <div class="stat-box">
+                <p>Progress</p>
+                <h3>{{ progress_percentage }}%</h3>
+            </div>
+
+        </div>
+
+        <div class="progress-track">
+            <div
+                class="progress-fill"
+                style="width: {{ progress_percentage }}%;"
+            ></div>
+        </div>
+
+        <p style="margin-top: 12px; color: #64748b;">
+            Your study task completion progress.
+        </p>
+
+    </div>
+
+    <!-- Study Tasks -->
+    <div class="card">
+
+        <h2>Your Study Tasks</h2>
+
+        <p class="date-label">
+            Tasks for: <strong>{{ selected_date }}</strong>
+        </p>
+
+        {% if tasks %}
+
+            {% for task in tasks %}
+
+                <div class="task {% if task['status'] == 'Completed' %}completed{% else %}pending{% endif %}">
+
+                    <h3>{{ task['task_title'] }}</h3>
+
+                    <p>
+                        <strong>Category:</strong>
+                        {{ task['category'] }}
+                    </p>
+
+                    <p>
+                        <strong>Description:</strong>
+                        {{ task['description'] or 'No description added' }}
+                    </p>
+
+                    <p class="status">
+                        Status:
+
+                        {% if task['status'] == 'Completed' %}
+                            <span class="completed-text">Completed ✓</span>
+                        {% else %}
+                            <span class="pending-text">Pending</span>
+                        {% endif %}
+                    </p>
+
+                    <div class="task-actions">
+
+                        <!-- Update Status -->
+                        <form
+                            method="POST"
+                            action="{{ url_for('update_task_status', task_id=task['id']) }}"
+                        >
+
+                            {% if task['status'] == 'Completed' %}
+
+                                <input type="hidden" name="status" value="Pending">
+                                <button type="submit">Mark Pending</button>
+
+                            {% else %}
+
+                                <input type="hidden" name="status" value="Completed">
+                                <button type="submit" class="complete-btn">
+                                    Mark Completed
+                                </button>
+
+                            {% endif %}
+
+                        </form>
+
+                        <!-- Edit Task -->
+                        <a
+                            href="{{ url_for('edit_task', task_id=task['id']) }}"
+                            class="btn edit-btn"
+                        >
+                            Edit
+                        </a>
+
+                        <!-- Delete Task -->
+                        <form
+                            method="POST"
+                            action="{{ url_for('delete_task', task_id=task['id']) }}"
+                            onsubmit="return confirm('Are you sure you want to delete this task?');"
+                        >
+                            <button type="submit" class="delete-btn">
+                                Delete
+                            </button>
+                        </form>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty">
+                <h3>No study tasks found!</h3>
+                <p>Add your first study task using the form above.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

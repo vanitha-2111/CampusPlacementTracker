@@ -1,0 +1,1281 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Campus Placement Tracker | Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='chart-style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            background: #f1f5f9;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 245px;
+            min-width: 245px;
+            background: #0f172a;
+            color: white;
+            padding: 28px 18px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            font-size: 20px;
+            font-weight: 800;
+            padding: 0 12px 30px;
+            color: white;
+        }
+
+        .brand span {
+            color: #60a5fa;
+        }
+
+        .sidebar-label {
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.3px;
+            padding: 12px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #cbd5e1;
+            padding: 12px 14px;
+            margin: 4px 0;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover {
+            background: #1e3a8a;
+            color: white;
+        }
+
+        .sidebar .logout-link {
+            margin-top: auto;
+            color: #fca5a5;
+        }
+
+        /* MAIN CONTENT */
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            padding: 30px 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .topbar h1 {
+            font-size: 26px;
+            margin-bottom: 5px;
+        }
+
+        .topbar p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .student-badge {
+            background: white;
+            padding: 10px 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .section-heading {
+            margin: 32px 0 8px;
+            font-size: 20px;
+        }
+
+        .section-description {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        /* STATISTICS */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 17px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 21px;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+            margin: 0;
+        }
+
+        .stat-card h3 {
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .stat-card p {
+            font-size: 29px;
+            font-weight: 800;
+            color: #2563eb;
+        }
+
+        /* PROGRESS */
+
+        .progress-section {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 23px;
+            margin-top: 22px;
+        }
+
+        .progress-section h2 {
+            font-size: 18px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            margin-top: 18px;
+        }
+
+        .progress-track {
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+
+        .progress-track .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2563eb, #60a5fa);
+            border-radius: 20px;
+        }
+
+        .progress-section > p {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        /* INSIGHTS */
+
+        .insights-section {
+            margin: 30px 0;
+        }
+
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-top: 18px;
+        }
+
+        .insight-card,
+        .suggestions-card,
+        .insight-chart-card {
+            background: white;
+            padding: 22px;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+        }
+
+        .insight-card h3,
+        .suggestions-card h3,
+        .insight-chart-card h3 {
+            font-size: 16px;
+        }
+
+        .insight-value {
+            font-size: 25px;
+            font-weight: 800;
+            color: #2563eb;
+            margin: 12px 0;
+        }
+
+        .insight-description {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .suggestions-card,
+        .insight-chart-card {
+            margin-top: 18px;
+        }
+
+        .suggestion-item {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 13px;
+            margin: 12px 0;
+            border-radius: 7px;
+            color: #334155;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .insight-chart-area {
+            position: relative;
+            height: 300px;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        /* CHARTS */
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-top: 18px;
+        }
+
+        .chart-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+            min-width: 0;
+        }
+
+        .chart-card h3 {
+            font-size: 15px;
+        }
+
+        .chart-card p,
+        .insight-chart-card > p {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .chart-area {
+            position: relative;
+            height: 260px;
+            margin-top: 15px;
+        }
+
+        .chart-empty {
+            text-align: center;
+            padding: 30px 0;
+            color: #94a3b8;
+        }
+
+        /* MODULE CARDS */
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 18px;
+            margin-top: 18px;
+        }
+
+        .cards .card,
+        .readiness-card {
+            background: white;
+            padding: 23px;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+            margin: 0;
+        }
+
+        .cards .card h3 {
+            font-size: 17px;
+        }
+
+        .cards .card p {
+            color: #64748b;
+            font-size: 13px;
+            min-height: 55px;
+            margin-bottom: 15px;
+        }
+
+        .cards .btn {
+            background: #2563eb;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .cards .btn:hover {
+            background: #1d4ed8;
+        }
+
+        .readiness-card {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: white;
+        }
+
+        .readiness-card h3 {
+            color: white;
+            font-size: 17px;
+        }
+
+        .readiness-card p {
+            color: #dbeafe;
+            font-size: 13px;
+            min-height: 55px;
+            margin-bottom: 15px;
+        }
+
+        .readiness-card .btn {
+            background: white;
+            color: #1d4ed8;
+        }
+
+        .readiness-card .btn:hover {
+            background: #dbeafe;
+        }
+
+        /* TABLES */
+
+        .table-container {
+            background: white;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            overflow-x: auto;
+            margin: 15px 0 25px;
+        }
+
+        .table-container table {
+            margin: 0;
+            box-shadow: none;
+        }
+
+        .table-container th {
+            background: #eff6ff;
+        }
+
+        /* AUTHENTICATION / LOGGED OUT */
+
+        .welcome-card {
+            background: white;
+            padding: 35px;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            max-width: 650px;
+        }
+
+        .welcome-card p {
+            color: #64748b;
+            margin: 12px 0 22px;
+        }
+
+        .welcome-card a {
+            margin-right: 10px;
+        }
+
+        /* FOOTER */
+
+        .dashboard-footer {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+            padding: 30px 0 10px;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 205px;
+                min-width: 205px;
+            }
+
+            .main-content {
+                padding: 25px 20px;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .dashboard-layout {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-width: 0;
+                padding: 15px;
+            }
+
+            .brand {
+                padding-bottom: 12px;
+            }
+
+            .sidebar-label {
+                display: none;
+            }
+
+            .sidebar nav {
+                display: flex;
+                flex-wrap: wrap;
+                padding: 0;
+                background: transparent;
+                box-shadow: none;
+                gap: 4px;
+            }
+
+            .sidebar nav a {
+                margin: 0;
+                padding: 9px 10px;
+                font-size: 12px;
+            }
+
+            .sidebar .logout-link {
+                margin-top: 0;
+            }
+
+            .main-content {
+                padding: 22px 14px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .insights-grid,
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .insight-chart-area {
+                height: 250px;
+            }
+
+            .chart-area {
+                height: 230px;
+            }
+
+            .topbar h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+{% if session.get('student_email') %}
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            Campus<span>Track</span>
+        </div>
+
+        <div class="sidebar-label">MAIN MENU</div>
+
+        <nav>
+            <a href="/">🏠 Dashboard</a>
+            <a href="/coding">💻 Coding Practice</a>
+            <a href="/aptitude">🧠 Aptitude Practice</a>
+            <a href="/jobs">💼 Job Applications</a>
+            <a href="{{ url_for('interview') }}">🎤 Mock Interview</a>
+            <a href="{{ url_for('planner') }}">📅 Study Planner</a>
+            <a href="{{ url_for('readiness') }}">🎯 Readiness Score</a>
+            <a href="/reports">📊 Reports</a>
+            <a href="/logout" class="logout-link">🚪 Logout</a>
+        </nav>
+
+    </aside>
+
+
+    <!-- MAIN DASHBOARD -->
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>
+                    Welcome, {{ session.get('student_name', 'Student') }}! 👋
+                </h1>
+
+                <p>Here's an overview of your placement preparation.</p>
+            </div>
+
+            <div class="student-badge">
+                🎓 Student Dashboard
+            </div>
+
+        </header>
+
+
+        <!-- DASHBOARD STATISTICS -->
+
+        <h2 class="section-heading">📊 Dashboard Analytics</h2>
+
+        <p class="section-description">
+            Your placement preparation at a glance.
+        </p>
+
+        <div class="stats">
+
+            <div class="stat-card">
+                <h3>💻 Coding Problems</h3>
+                <p>{{ coding_count }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>🧠 Aptitude Questions</h3>
+                <p>{{ aptitude_attempted }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>🎯 Aptitude Accuracy</h3>
+                <p>{{ aptitude_accuracy }}%</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>💼 Job Applications</h3>
+                <p>{{ job_count }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>🏆 Selected Applications</h3>
+                <p>{{ selected_count }}</p>
+            </div>
+
+        </div>
+
+
+        <!-- APTITUDE PROGRESS -->
+
+        <section class="progress-section">
+
+            <h2>🎯 Aptitude Progress</h2>
+
+            <div class="progress-info">
+                <span>Overall Accuracy</span>
+                <strong>{{ aptitude_accuracy }}%</strong>
+            </div>
+
+            <div class="progress-track">
+
+                <div class="progress-fill"
+                     style="width: {{ aptitude_accuracy }}%;">
+                </div>
+
+            </div>
+
+            <p>Keep practising to improve your accuracy!</p>
+
+        </section>
+
+
+        <!-- STUDENT PERFORMANCE INSIGHTS -->
+
+        <section class="insights-section">
+
+            <h2 class="section-heading">🌟 Performance Insights</h2>
+
+            <p class="section-description">
+                Understand your strengths and identify areas to improve.
+            </p>
+
+            <div class="insights-grid">
+
+                <div class="insight-card">
+
+                    <h3>🏆 Strongest Aptitude Topic</h3>
+
+                    <div class="insight-value">
+                        {{ strongest_topic }}
+                    </div>
+
+                    <p class="insight-description">
+                        Accuracy:
+                        <strong>{{ strongest_topic_accuracy }}%</strong>
+                    </p>
+
+                    <p class="insight-description">
+                        Keep practising to maintain your performance.
+                    </p>
+
+                </div>
+
+
+                <div class="insight-card">
+
+                    <h3>📚 Topic to Improve</h3>
+
+                    <div class="insight-value">
+                        {{ weakest_topic }}
+                    </div>
+
+                    <p class="insight-description">
+                        Accuracy:
+                        <strong>{{ weakest_topic_accuracy }}%</strong>
+                    </p>
+
+                    <p class="insight-description">
+                        Spend extra time practising this topic.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- PREPARATION SUGGESTIONS -->
+
+            <div class="suggestions-card">
+
+                <h3>💡 Your Preparation Suggestions</h3>
+
+                <p class="section-description">
+                    Suggestions based on your current practice records.
+                </p>
+
+                {% for suggestion in performance_suggestions %}
+
+                    <div class="suggestion-item">
+                        <strong>✓</strong>
+                        {{ suggestion }}
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- CODING PROGRESS -->
+
+            <div class="insight-chart-card">
+
+                <h3>📈 Coding Practice Progress Over Time</h3>
+
+                <p>
+                    Number of coding problems solved on each practice date.
+                </p>
+
+                <div class="insight-chart-area">
+                    <canvas id="codingProgressChart"></canvas>
+                </div>
+
+                <p id="codingProgressEmpty" hidden>
+                    No coding records available yet.
+                    Start solving coding problems to see your progress.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- INTERACTIVE CHARTS -->
+
+        <h2 class="section-heading">📊 Visual Preparation Analytics</h2>
+
+        <p class="section-description">
+            Visualise your coding, aptitude and job application progress.
+        </p>
+
+        <div class="charts-grid">
+
+            <section class="chart-card">
+
+                <h3>💻 Coding Difficulty Distribution</h3>
+
+                <p>Problems completed at each difficulty level.</p>
+
+                <div class="chart-area">
+                    <canvas id="codingChart"></canvas>
+                </div>
+
+                <p id="codingEmpty" class="chart-empty" hidden>
+                    No coding records yet.
+                </p>
+
+            </section>
+
+
+            <section class="chart-card">
+
+                <h3>🧠 Aptitude Topic-wise Accuracy</h3>
+
+                <p>Accuracy percentage for each aptitude topic.</p>
+
+                <div class="chart-area">
+                    <canvas id="aptitudeChart"></canvas>
+                </div>
+
+                <p id="aptitudeEmpty" class="chart-empty" hidden>
+                    No aptitude records yet.
+                </p>
+
+            </section>
+
+
+            <section class="chart-card">
+
+                <h3>💼 Job Application Status</h3>
+
+                <p>Distribution of your applications.</p>
+
+                <div class="chart-area">
+                    <canvas id="jobsChart"></canvas>
+                </div>
+
+                <p id="jobsEmpty" class="chart-empty" hidden>
+                    No job applications yet.
+                </p>
+
+            </section>
+
+        </div>
+
+
+        <!-- PREPARATION MODULES -->
+
+        <h2 class="section-heading">🚀 Preparation Modules</h2>
+
+        <p class="section-description">
+            Access all the tools you need for placement preparation.
+        </p>
+
+        <div class="cards">
+
+            <div class="card">
+
+                <h3>💻 Coding Practice</h3>
+
+                <p>
+                    Record coding problems and track your programming progress.
+                </p>
+
+                <a href="/coding" class="btn">Start Coding →</a>
+
+            </div>
+
+
+            <div class="card">
+
+                <h3>🧠 Aptitude Practice</h3>
+
+                <p>
+                    Practise aptitude questions and improve your accuracy.
+                </p>
+
+                <a href="/aptitude" class="btn">Practice Aptitude →</a>
+
+            </div>
+
+
+            <div class="card">
+
+                <h3>💼 Job Applications</h3>
+
+                <p>
+                    Track your job and internship application status.
+                </p>
+
+                <a href="/jobs" class="btn">Track Applications →</a>
+
+            </div>
+
+
+            <div class="card">
+
+                <h3>📊 Placement Reports</h3>
+
+                <p>
+                    Download your coding, aptitude and job application reports.
+                </p>
+
+                <a href="/reports" class="btn">View Reports →</a>
+
+            </div>
+
+
+            <div class="card">
+
+                <h3>🎤 Mock Interview</h3>
+
+                <p>
+                    Prepare for technical and HR interviews and track completion.
+                </p>
+
+                <a href="{{ url_for('interview') }}" class="btn">
+                    Start Interview Preparation →
+                </a>
+
+            </div>
+
+
+            <div class="card">
+
+                <h3>📅 Daily Study Planner</h3>
+
+                <p>
+                    Organise your daily preparation tasks and track completion.
+                </p>
+
+                <a href="{{ url_for('planner') }}" class="btn">
+                    Open Study Planner →
+                </a>
+
+            </div>
+
+
+            <div class="readiness-card">
+
+                <h3>🎯 Placement Readiness Score</h3>
+
+                <p>
+                    Check your preparation level based on coding, aptitude,
+                    job applications, interviews and study tasks.
+                </p>
+
+                <a href="{{ url_for('readiness') }}" class="btn">
+                    Check My Readiness →
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- RECENT CODING ACTIVITIES -->
+
+        <h2 class="section-heading">💻 Recent Coding Activities</h2>
+
+        {% if recent_coding %}
+
+        <div class="table-container">
+
+            <table>
+
+                <tr>
+                    <th>Problem</th>
+                    <th>Platform</th>
+                    <th>Difficulty</th>
+                    <th>Date</th>
+                </tr>
+
+                {% for record in recent_coding %}
+
+                <tr>
+                    <td>{{ record[0] }}</td>
+                    <td>{{ record[1] }}</td>
+                    <td>{{ record[2] }}</td>
+                    <td>{{ record[3] }}</td>
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <p>No coding activities yet.</p>
+
+        {% endif %}
+
+
+        <!-- RECENT APTITUDE ACTIVITIES -->
+
+        <h2 class="section-heading">🧠 Recent Aptitude Activities</h2>
+
+        {% if recent_aptitude %}
+
+        <div class="table-container">
+
+            <table>
+
+                <tr>
+                    <th>Topic</th>
+                    <th>Attempted</th>
+                    <th>Correct</th>
+                    <th>Accuracy</th>
+                    <th>Date</th>
+                </tr>
+
+                {% for record in recent_aptitude %}
+
+                <tr>
+
+                    <td>{{ record[0] }}</td>
+                    <td>{{ record[1] }}</td>
+                    <td>{{ record[2] }}</td>
+                    <td>{{ "%.2f"|format(record[3]) }}%</td>
+                    <td>{{ record[4] }}</td>
+
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <p>No aptitude activities yet.</p>
+
+        {% endif %}
+
+
+        <!-- RECENT JOB APPLICATIONS -->
+
+        <h2 class="section-heading">💼 Recent Job Applications</h2>
+
+        {% if recent_jobs %}
+
+        <div class="table-container">
+
+            <table>
+
+                <tr>
+                    <th>Company</th>
+                    <th>Job Role</th>
+                    <th>Application Date</th>
+                    <th>Status</th>
+                </tr>
+
+                {% for record in recent_jobs %}
+
+                <tr>
+                    <td>{{ record[0] }}</td>
+                    <td>{{ record[1] }}</td>
+                    <td>{{ record[2] }}</td>
+                    <td>{{ record[3] }}</td>
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <p>No job applications yet.</p>
+
+        {% endif %}
+
+
+        <footer class="dashboard-footer">
+            Campus Placement Preparation & Tracker
+            <br>
+            Track your progress. Improve your skills. Get placement ready.
+        </footer>
+
+    </main>
+
+</div>
+
+
+{% else %}
+
+<!-- LOGIN / REGISTER VIEW -->
+
+<div class="main-content">
+
+    <div class="welcome-card">
+
+        <h1>Welcome to Campus Placement Tracker 👋</h1>
+
+        <p>
+            Your personal platform to manage coding practice,
+            aptitude preparation, job applications, mock interviews
+            and daily study plans.
+        </p>
+
+        <a href="/login" class="btn">Login</a>
+
+        <a href="/register" class="btn">Create Account</a>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+
+<!-- CHART JAVASCRIPT -->
+
+{% if session.get('student_email') %}
+
+<script>
+
+    const codingLabels = {{ coding_chart_labels | tojson }};
+    const codingValues = {{ coding_chart_values | tojson }};
+
+    const aptitudeLabels = {{ aptitude_chart_labels | tojson }};
+    const aptitudeValues = {{ aptitude_chart_values | tojson }};
+
+    const jobLabels = {{ job_chart_labels | tojson }};
+    const jobValues = {{ job_chart_values | tojson }};
+
+    const progressLabels = {{ coding_progress_labels | tojson }};
+    const progressValues = {{ coding_progress_values | tojson }};
+
+
+    function showEmpty(canvasId, messageId, hasData) {
+
+        if (!hasData) {
+            document.getElementById(canvasId).hidden = true;
+            document.getElementById(messageId).hidden = false;
+        }
+
+    }
+
+
+    showEmpty('codingChart', 'codingEmpty', codingLabels.length > 0);
+
+    showEmpty('aptitudeChart', 'aptitudeEmpty', aptitudeLabels.length > 0);
+
+    showEmpty('jobsChart', 'jobsEmpty', jobLabels.length > 0);
+
+    showEmpty(
+        'codingProgressChart',
+        'codingProgressEmpty',
+        progressLabels.length > 0
+    );
+
+
+    // CODING DIFFICULTY DOUGHNUT CHART
+
+    if (codingLabels.length > 0) {
+
+        new Chart(document.getElementById('codingChart'), {
+
+            type: 'doughnut',
+
+            data: {
+                labels: codingLabels,
+
+                datasets: [{
+                    label: 'Problems',
+                    data: codingValues,
+
+                    backgroundColor: [
+                        '#36A2EB',
+                        '#FFCE56',
+                        '#FF6384',
+                        '#9966FF',
+                        '#4BC0C0'
+                    ]
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+
+        });
+
+    }
+
+
+    // APTITUDE ACCURACY BAR CHART
+
+    if (aptitudeLabels.length > 0) {
+
+        new Chart(document.getElementById('aptitudeChart'), {
+
+            type: 'bar',
+
+            data: {
+                labels: aptitudeLabels,
+
+                datasets: [{
+                    label: 'Accuracy (%)',
+                    data: aptitudeValues,
+                    backgroundColor: '#36A2EB',
+                    borderRadius: 7
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+
+                        title: {
+                            display: true,
+                            text: 'Accuracy (%)'
+                        }
+                    }
+                },
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+
+        });
+
+    }
+
+
+    // JOB APPLICATION PIE CHART
+
+    if (jobLabels.length > 0) {
+
+        new Chart(document.getElementById('jobsChart'), {
+
+            type: 'pie',
+
+            data: {
+                labels: jobLabels,
+
+                datasets: [{
+                    label: 'Applications',
+                    data: jobValues,
+
+                    backgroundColor: [
+                        '#36A2EB',
+                        '#4BC0C0',
+                        '#FF6384',
+                        '#FFCE56',
+                        '#9966FF'
+                    ]
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+
+        });
+
+    }
+
+
+    // CODING PROGRESS LINE CHART
+
+    if (progressLabels.length > 0) {
+
+        new Chart(document.getElementById('codingProgressChart'), {
+
+            type: 'line',
+
+            data: {
+                labels: progressLabels,
+
+                datasets: [{
+                    label: 'Problems Solved',
+                    data: progressValues,
+                    borderColor: '#36A2EB',
+                    backgroundColor: 'rgba(54, 162, 235, 0.15)',
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 5,
+                    pointHoverRadius: 7
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+
+                        ticks: {
+                            precision: 0
+                        },
+
+                        title: {
+                            display: true,
+                            text: 'Problems Solved'
+                        }
+                    },
+
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Practice Date'
+                        }
+                    }
+                },
+
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+
+        });
+
+    }
+
+</script>
+
+{% endif %}
+
+</body>
+</html>

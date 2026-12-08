@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Placement Progress Reports</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .report-container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .page-header {
+            margin-bottom: 28px;
+        }
+
+        .page-header h1 {
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: #64748b;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .report-card {
+            background: white;
+            padding: 28px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 24px;
+        }
+
+        .report-card h2 {
+            color: #1e293b;
+            margin-top: 0;
+            margin-bottom: 12px;
+        }
+
+        .welcome-text {
+            color: #64748b;
+            line-height: 1.7;
+        }
+
+        .report-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin: 25px 0;
+        }
+
+        .report-stat {
+            background: #eff6ff;
+            padding: 25px 15px;
+            text-align: center;
+            border-radius: 12px;
+        }
+
+        .report-stat h2 {
+            color: #2563eb;
+            font-size: 32px;
+            margin: 0 0 8px;
+        }
+
+        .report-stat p {
+            color: #64748b;
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .download-description {
+            color: #64748b;
+            line-height: 1.7;
+            margin-bottom: 22px;
+        }
+
+        .download-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            text-decoration: none;
+            color: white;
+            padding: 17px;
+            margin: 16px 0;
+            border-radius: 9px;
+            font-weight: 600;
+            font-size: 15px;
+            transition: 0.2s;
+        }
+
+        .excel-btn {
+            background: #15803d;
+        }
+
+        .excel-btn:hover {
+            background: #166534;
+        }
+
+        .pdf-btn {
+            background: #dc2626;
+        }
+
+        .pdf-btn:hover {
+            background: #b91c1c;
+        }
+
+        .report-note {
+            background: #f8fafc;
+            border-left: 4px solid #2563eb;
+            padding: 15px;
+            border-radius: 7px;
+            color: #475569;
+            line-height: 1.6;
+            margin-top: 20px;
+        }
+
+        @media(max-width: 650px) {
+            .report-container {
+                margin: 15px auto;
+                padding: 12px;
+            }
+
+            .report-card {
+                padding: 18px;
+            }
+
+            .report-stats {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="report-container">
+
+    <a href="{{ url_for('home') }}" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+    <div class="page-header">
+        <h1>Placement Progress Reports</h1>
+        <p>View your preparation summary and download your placement records.</p>
+    </div>
+
+    <!-- Student Information -->
+    <div class="report-card">
+
+        <h2>Your Placement Reports</h2>
+
+        <p class="welcome-text">
+            Welcome, <strong>{{ student["name"] }}</strong>!
+            Your placement preparation information is summarized below.
+            Download your reports to review and maintain your progress.
+        </p>
+
+    </div>
+
+    <!-- Report Statistics -->
+    <div class="report-card">
+
+        <h2>Preparation Summary</h2>
+
+        <div class="report-stats">
+
+            <div class="report-stat">
+                <h2>{{ coding_count }}</h2>
+                <p>Coding Problems</p>
+            </div>
+
+            <div class="report-stat">
+                <h2>{{ aptitude_count }}</h2>
+                <p>Aptitude Records</p>
+            </div>
+
+            <div class="report-stat">
+                <h2>{{ job_count }}</h2>
+                <p>Job Applications</p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Download Reports -->
+    <div class="report-card">
+
+        <h2>Download Your Reports</h2>
+
+        <p class="download-description">
+            Download your placement preparation records in Excel or PDF format.
+            These reports help you review your coding practice,
+            aptitude performance and job application details.
+        </p>
+
+        <a href="{{ url_for('download_excel') }}"
+           class="download-btn excel-btn">
+            Download Excel Report
+        </a>
+
+        <a href="{{ url_for('download_pdf') }}"
+           class="download-btn pdf-btn">
+            Download PDF Report
+        </a>
+
+        <div class="report-note">
+            <strong>Note:</strong>
+            Keep your downloaded reports for placement preparation,
+            progress review and future reference.
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
