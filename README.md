@@ -168,3 +168,17 @@ GitHub: https://github.com/vanitha-2111
 ## License
 
 This project is created for educational and academic purposes.
+
+## Application Screenshots
+
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### Coding Practice Tracker
+![Coding Tracker](screenshots/coding.png)
+
+### Aptitude Tracker
+![Aptitude Tracker](screenshots/aptitude.png)
+
+### Placement Readiness
+![Placement Readiness](screenshots/readiness.png)
